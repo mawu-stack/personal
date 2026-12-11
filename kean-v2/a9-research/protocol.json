@@ -1,0 +1,22 @@
+{
+  "dataset": "Existing local dhoogla/cicddos2019 Parquet mirror",
+  "data": "ddos-guard/data/flows",
+  "partition": "Keep the mirror's filename training/testing partitions",
+  "target": "Benign=0, all other observed labels=1",
+  "seeds": [17, 42, 73],
+  "train_cap": 6000,
+  "validation_cap": 2000,
+  "test_cap": 6000,
+  "validation_fraction": 0.25,
+  "stratification": "Original attack-family labels within each source partition",
+  "feature_policy": "All numeric flow features, excluding heuristic identifiers; Protocol one-hot encoded",
+  "preprocessing": "Train-only median imputation, variance filter, scaling, optional train-only ANOVA top-20",
+  "model_selection": "Highest validation binary F1; at most two candidates per baseline",
+  "strongest_baseline": "Traditional model with highest mean validation F1 across seeds",
+  "proposed": "Balanced Random Forest with train-only top-20 features and validation-selected threshold",
+  "thresholds": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+  "validation_fpr_target": 0.01,
+  "advanced": "Small MLP with early stopping using a training-only internal validation subset",
+  "threads": 1,
+  "notes": "No test-based tuning. Probability scores are uncalibrated. This is an offline hypothesis evaluation."
+}

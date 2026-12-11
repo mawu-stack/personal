@@ -1,17 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),dialog=$('explorer'),search=$('project-search'),results=$('project-results'),status=$('page-status');
-const projects=[
- {name:'AuthGuard',category:'Credentials',tab:1,aliases:'password entropy passphrase cryptography audit',description:'Password entropy, guessing resistance and the assumptions behind an estimate.'},
- {name:'SentrySim',category:'Threat simulation',tab:2,aliases:'attack defenses waf topology forensic',description:'Eight simulated attack vectors. Five tiers. A defense you can inspect.'},
- {name:'K.E.A.N. AI Terminal',category:'AI security',tab:3,aliases:'assistant voice gemini claude prompt injection',description:'Local explanations, optional BYOK and an existing voice-first security assistant.'},
- {name:'STRIDE Threat Matrix',category:'Threat modeling',tab:4,aliases:'cvss filters threat report',description:'Six threat categories, mapped controls and the evidence behind the matrix.'},
- {name:'Secure Architecture',category:'Coursework / Assignment 3',tab:5,aliases:'frontend database encryption architecture assignment three',description:'Follow a request across the architecture and its security boundaries.'},
- {name:'Academic Coursework',category:'Portfolio / original text',tab:6,aliases:'biography skills interests goals reflections proposal academic',description:'The original coursework, personal reflections and project proposal.'},
- {name:'DDoS Guard AI',category:'Network-flow research',tab:7,aliases:'traffic detection machine learning ddos data flow',description:'Real offline flow classification, decision-path explanations and measured results.'},
- {name:'Identity & AI',category:'Coursework / Assignment 4',tab:8,aliases:'authentication authorization roles chatbot avatar assignment four',description:'Demo roles, access checks, typed conversation and a local digital person.'},
- {name:'XSS & Research',category:'Coursework / Assignment 6',tab:9,aliases:'xss validation encoding textcontent dataset assignment six',description:'Safe output controls and a reproducible DDoS research comparison.'},
- {name:'Security Monitor',category:'Coursework / Assignment 8',tab:10,aliases:'monitor dashboard classroom telemetry assignment eight',description:'Inspect classroom security events and simulated attack replay.'}
-];
+const projects=window.KeanLabs.tabs;
 let selected=0,visible=[...projects],opener=null;const link=p=>'workbench.html#tab-'+p.tab;
 function matches(query,p){const text=(p.name+' '+p.category+' '+p.aliases).toLowerCase();return query.split(/\s+/).every(q=>{let i=0;for(const c of text)if(c===q[i])i++;return i===q.length;});}
 function highlight(){const links=[...results.querySelectorAll('a')];links.forEach((a,i)=>a.setAttribute('aria-current',String(i===selected)));if(links[selected]){links[selected].scrollIntoView({block:'nearest',behavior:'auto'});status.textContent=visible[selected].name+' selected. Enter opens the workbench.';}}

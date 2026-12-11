@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const colors = Object.freeze({'dark blue':'#132844', navy:'#101c32', black:'#101317', teal:'#153c38', white:'#f8f8f4', gray:'#333a43', grey:'#333a43', purple:'#302347', green:'#173a29', red:'#4d2028', blue:'#244b77'});
   const presets = ['security-grid','circuit','matrix','night-sky','default'];
-  const sections = Object.freeze({overview:'overview',authguard:'tab-1','lab 1':'tab-1',sentrysim:'tab-2','ai terminal':'tab-3',stride:'tab-4',architecture:'tab-5',coursework:'tab-6','ddos guard':'tab-7','identity and ai':'tab-8','xss research':'tab-9','security monitor':'tab-10',dashboard:'tab-10'});
+  const sections = Object.freeze({overview:'overview',authguard:'tab-1','lab 1':'tab-1','lab 6':'tab-17','lab six':'tab-17','easter eggs exercise':'tab-17','lab 2':'tab-16','lab two':'tab-16','ipv6 simulator':'tab-16','wireshark simulator':'tab-16','dns cache':'tab-16','lab 5':'tab-15','lab 3':'tab-11',sentrysim:'tab-2','ai terminal':'tab-3',stride:'tab-4',architecture:'tab-5',coursework:'tab-6','ddos guard':'tab-7','identity and ai':'tab-8','xss research':'tab-9','security monitor':'tab-10',dashboard:'tab-10'});
   const videos = Object.freeze({
     phishing:Object.freeze({title:'Interactive phishing training lesson',lesson:true}),
     'under-siege':Object.freeze({title:'Under Siege preview',src:'media/under-siege-ltx-draft.mp4'})
@@ -44,28 +44,10 @@
     if(state.scale===100)document.documentElement.style.removeProperty('zoom');
     else document.documentElement.style.zoom=String(state.scale/100);
   }
-  function pauseMusic() {
-    for(const oscillator of state.voices)oscillator.stop();
-    state.voices=[];
-  }
-  function playMusic() {
-    if(state.audio?.state!=='running')throw Error('Activate audio with the button first.');
-    pauseMusic();
-    const notes={focus:[110,164.81,220],calm:[82.41,123.47,164.81],night:[98,146.83,196]};
-    for(const frequency of notes[state.music]){
-      const tone=state.audio.createOscillator(),gain=state.audio.createGain();
-      tone.type='sine';tone.frequency.value=frequency;gain.gain.value=0.018;
-      tone.connect(gain).connect(state.audio.destination);
-      tone.onended=()=>{tone.disconnect();gain.disconnect();};
-      tone.start();state.voices.push(tone);
-    }
-  }
-  async function activate() {
-    const Context=window.AudioContext||window.webkitAudioContext;
-    if(!Context)throw Error('Web Audio is unavailable in this browser.');
-    state.audio??=new Context();
-    await state.audio.resume();
-  }
+  const musicAction=(name,params={})=>{const a=window.KeanMusic?.actions[name];if(!a)throw Error('Recorded music player unavailable.');return a.run(params);};
+  function pauseMusic(){return musicAction('music.pause');}
+  function playMusic(){return musicAction('music.play');}
+  async function activate(){window.KeanMusic?.open();}
   const lessons=[
     ['01 / Pause','A message says your account closes in ten minutes. Urgency is a warning sign.'],
     ['02 / Inspect','Check the full sender address. A familiar display name can hide a different domain.'],
@@ -127,19 +109,21 @@
   }
   const action=(schema,run,permission='site.control',optional=[])=>Object.freeze({schema:Object.freeze(schema),run,permission,optional:Object.freeze(optional)});
   const SITE_ACTIONS=Object.freeze({
+    ...(window.KeanMusic?.actions||{}),
     setBackgroundColor:action({color},({color:value})=>{state.color=colors[value]||value;appearance();return 'Background changed to '+value+'.';}),
     setBackgroundPreset:action({preset:oneOf(presets)},({preset})=>{state.preset=preset;appearance();return 'Background preset set to '+preset+'.';}),
     setTheme:action({theme:oneOf(['dark','light','auto'])},({theme})=>{window.applyTheme(theme,!state.testing);return 'Theme set to '+theme+'.';}),
     setFontScale:action({scale:number(80,160)},({scale})=>{state.scale=scale;appearance();return 'Text and layout scale set to '+scale+' percent.';}),
-    playMusic:action({},()=>{playMusic();return 'Playing '+state.music+' ambient audio.';}),
-    pauseMusic:action({},()=>{pauseMusic();return 'Ambient audio paused.';}),
-    changeMusic:action({track:oneOf(['focus','calm','night'])},({track})=>{const playing=state.voices.length;state.music=track;if(playing)playMusic();return 'Ambient track set to '+track+'.';}),
+    playMusic:action({},()=>playMusic()),
+    pauseMusic:action({},()=>pauseMusic()),
+    changeMusic:action({track:oneOf(['focus','calm','night'])},({track})=>{state.music=track;return musicAction('music.setMood',{mood:{focus:'coding',calm:'relaxing',night:'chill'}[track]});}),
     playVideo:action({video:oneOf(Object.keys(videos))},async({video})=>{await playVideo(video);return 'Playing '+videos[state.video].title+'.';},'site.control',['video']),
     pauseVideo:action({},()=>{pauseVideo();return 'Media paused.';}),
     closeVideo:action({},()=>{closeVideo();return 'Media closed.';}),
     showProducts:action({},()=>showCatalog()+' sample products. Demo only.'),
     findProducts:action({category:oneOf(['all','laptops','storage','security','accessories']),maxPrice:number(0,10000),query:v=>typeof v==='string'&&/^[\w -]{0,60}$/.test(v)},params=>showCatalog(params)+' sample products match. Demo only.','site.control',['category','maxPrice','query']),
-    navigateTo:action({section:oneOf(Object.keys(sections))},({section})=>{navigate(sections[section],section==='lab 1'?'#lab1-network':null);return 'Opened '+section+'.';}),
+    navigateTo:action({section:oneOf(Object.keys(sections))},({section})=>{navigate(sections[section],({'lab 6':'#lab6-steganography','lab six':'#lab6-steganography','easter eggs exercise':'#lab6-easter-eggs','lab 1':'#lab1-network','lab 2':'#lab2','lab two':'#lab2','ipv6 simulator':'#lab2-ipv6','wireshark simulator':'#lab2-capture','dns cache':'#lab2-dns'}[section]||null));return 'Opened '+section+'.';}),
+    explainLab2Connections:action({},()=>{if(!window.Lab2Study)throw Error('Lab 2 is not ready.');return window.Lab2Study.explainConnections();}),
     resetAppearance:action({},()=>{state.color=null;state.preset='default';state.scale=100;appearance();window.applyTheme('auto',!state.testing);return 'Appearance reset.';}),
     openDashboard:action({},()=>{navigate('tab-10');return 'Opened Security Monitor.';}),
     replayAttack:action({},()=>window.A8Monitor.replay(),'monitor.replay'),
@@ -154,16 +138,17 @@
     return {action:intent.action,params:{...params}};
   }
   const intent=(action,params={})=>({action,params});
-  const actionStart=/^(?:(?:please|can you|could you)\s+)?(?:change|set|reset|play|pause|close|show|find|open|navigate|switch|go|block|replay)\b/i;
+  const actionStart=/^(?:(?:please|can you|could you)\s+)?(?:change|set|reset|play|pause|close|show|find|open|navigate|switch|go|block|replay|put|skip|stop|resume|mute|unmute|turn|increase|decrease|shuffle|repeat|add|remove|surprise)\b/i;
   const questionStart=/^(?:teach|explain|define|describe|compare|what|what's|whats|how|why|tell|help)\b/i;
   function split(text) {
-    const parts=text.trim().replace(/^(?:hello|hi|hey)[!,.\s]+/i,'').split(/\s*(?:[!?;]+|\.(?=\s|$)|,?\s+\bthen\b)\s*|\s*(?:,\s*|\s+and\s+)(?=(?:and\s+)?(?:please\s+)?(?:change|set|reset|play|pause|close|show|find|open|navigate|switch|go|block|replay|teach|explain|define|what|how|why|tell)\b)/i);
+    const parts=(window.KeanMusicCommands?.expand(text)||text).trim().replace(/^(?:hello|hi|hey)[!,.\s]+/i,'').split(/\s*(?:[!?;]+|\.(?=\s|$)|,?\s+\bthen\b)\s*|\s*(?:,\s*|\s+and\s+)(?=(?:and\s+)?(?:please\s+)?(?:change|set|reset|play|pause|close|show|find|open|navigate|switch|go|block|replay|put|skip|stop|resume|mute|unmute|turn|increase|decrease|shuffle|repeat|add|remove|surprise|teach|explain|define|what|how|why|tell)\b)/i);
     return parts.map(p=>p.trim().replace(/^and\s+/i,'')).filter(Boolean);
   }
   function parse(text) {
     const cmd=text.toLowerCase().trim().replace(/^(?:please|can you|could you)\s+/,'');
+    const musicIntent=window.KeanMusicCommands?.parse(cmd);if(musicIntent)return musicIntent;
     let m;
-    if(/^(?:open|show) (?:the )?(?:dashboard|security monitor|assignment 8)$/.test(cmd))return intent('openDashboard');
+    if(/^(?:open|show) (?:the )?(?:(?:security )?dashboard|security monitor|assignment 8)$/.test(cmd))return intent('openDashboard');
     if((m=cmd.match(/^(?:set|change) (?:the )?background(?: color)? to (.+)$/)))return presets.includes(m[1].replace(/ /g,'-'))?intent('setBackgroundPreset',{preset:m[1].replace(/ /g,'-')}):intent('setBackgroundColor',{color:m[1]});
     if((m=cmd.match(/^(?:set|change) (?:the )?(?:background )?preset to (.+)$/)))return intent('setBackgroundPreset',{preset:m[1].replace(/ /g,'-')});
     if((m=cmd.match(/^(?:set|change|switch) (?:the )?theme to (\w+)$/)))return intent('setTheme',{theme:m[1]});
@@ -172,6 +157,9 @@
       const delta=Number(m[2]||10)*(m[1]==='increase'?1:-1);
       return intent('setFontScale',{scale:Math.min(160,Math.max(80,state.scale+delta))});
     }
+    if(/^(?:open|show) (?:the )?easter eggs exercise$/.test(cmd))return intent('navigateTo',{section:'easter eggs exercise'});
+      if(cmd==='explain my simulated network connections')return intent('explainLab2Connections');
+    if((m=cmd.match(/^(?:open|show) (?:the )?(ipv6 simulator|wireshark simulator|dns cache)$/)))return intent('navigateTo',{section:m[1]});
     if(cmd==='reset appearance')return intent('resetAppearance');
     if(/^(?:play|resume) (?:the )?(?:music|ambient audio)$/.test(cmd))return intent('playMusic');
     if(/^pause (?:the )?(?:music|ambient audio)$/.test(cmd))return intent('pauseMusic');
@@ -194,7 +182,7 @@
   function shouldHandle(raw,scope) {
     return scope==='assignment8'||split(raw).some(part=>{
       const command=parse(part);
-      return (command&&(command.action!=='navigateTo'||command.params.section==='lab 1'))||looksLikeControl(part)||window.A8Education?.matches(part,state.history)||window.A8Monitor?.matches(part);
+      return (command&&(command.action!=='navigateTo'||['lab 5','lab 6','lab six','easter eggs exercise','lab 1','lab 2','lab two','ipv6 simulator','wireshark simulator','dns cache'].includes(command.params.section)))||looksLikeControl(part)||window.A8Education?.matches(part,state.history)||window.A8Monitor?.matches(part);
     });
   }
   function isCurrent(job) {return job.revision===revision&&job.token===window.currentSessionToken;}
@@ -209,7 +197,7 @@
     feedback(message,job.source,'action',!job.quiet);
     if(!job.quiet){
       if(['setBackgroundColor','setBackgroundPreset','setTheme','setFontScale','resetAppearance'].includes(checked.action))state.evidence.add(checked.action);
-      if(/Music|Video|Products|replayAttack/.test(checked.action))state.evidence.add('extra');
+      if(/music\.|Music|Video|Products|replayAttack/.test(checked.action))state.evidence.add('extra');
       if(job.source!=='click')state.evidence.add('nonclick');
     }
     return {ok:true,action:checked.action,text:message};
@@ -279,6 +267,10 @@
     queue=task.catch(()=>{});
     return task;
   }
+  function runAction(action,params={},options={}) {
+    const job={source:options.source==='click'?'click':'typed',token:window.currentSessionToken,revision,quiet:options.quiet===true,localOnly:true};
+    const task=queue.then(async()=>{try{return await execute({action,params},job);}catch(error){log('[music] '+error.message,'warn');return {ok:false,text:error.message};}});queue=task.catch(()=>{});return task;
+  }
   function boot() {
     if(!$('a8-command'))return;
     const toast=field('div','');
@@ -293,21 +285,23 @@
     });
     $('a8-activate').addEventListener('click',async()=>{
       if(!window.authorize?.('site.control'))return feedback('Sign in to activate audio.','click','error');
-      try{await activate();log('[click] Ambient audio activated.','success');feedback('Audio activated. Say or type play music.','click');}
+      try{await activate();log('[click] Recorded music player opened.','success');feedback('Choose a licensed track and press Play. Nothing autoplays.','click');}
       catch(error){feedback(error.message,'click','error');}
     });
     document.querySelectorAll('[data-a8-command]').forEach(button=>button.addEventListener('click',()=>window.routeCommand(button.dataset.a8Command,{source:'click',scope:'assignment8'})));
+    for(const [name,command] of [['Open Lab 6','open lab 6'],['Show Easter eggs exercise','show the easter eggs exercise']])window.keanCommandRegistry?.register(name,[command,name.toLowerCase()],()=>run(command,{source:'typed'}),'Navigate',$('tab-btn-17'));
+    for(const [name,command] of [['Open Lab 2','open lab 2'],['Show IPv6 simulator','show the ipv6 simulator'],['Open Wireshark simulator','open the wireshark simulator'],['Show DNS cache','show the dns cache'],['Explain my simulated network connections','explain my simulated network connections']])window.keanCommandRegistry?.register(name,[command,name.toLowerCase()],()=>run(command,{source:'typed'}),'Navigate',$('tab-btn-16'));
     window.keanCommandRegistry?.register('Open Security Monitor',['open the dashboard','open security monitor','open assignment 8'],()=>run('open the dashboard',{source:'typed'}),'Navigate',$('tab-btn-10'));
   }
   document.addEventListener('kean:session-end',()=>{
-    revision++;pauseMusic();state.audio?.suspend().catch(()=>{});
+    revision++; // The shared music player handles session-end cancellation synchronously.
     if($('a8-video-stage'))closeVideo();
     state.history=[];state.evidence.clear();
     state.color=null;state.preset='default';state.scale=100;appearance();
     document.dispatchEvent(new Event('a8:evidence'));
   });
   const schemaRegistry=Object.freeze(Object.fromEntries(Object.entries(SITE_ACTIONS).map(([name,{schema,permission,optional}])=>[name,Object.freeze({schema,permission,optional})])));
-  window.Assignment8=Object.freeze({SITE_ACTIONS:schemaRegistry,APPROVED_VIDEOS:videos,DEMO_CATALOG:products,validate,split,parse,shouldHandle,run,state,feedback,log,restoreAppearance:appearance});
+  window.Assignment8=Object.freeze({SITE_ACTIONS:schemaRegistry,APPROVED_VIDEOS:videos,DEMO_CATALOG:products,validate,split,parse,shouldHandle,run,runAction,state,feedback,log,restoreAppearance:appearance});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
   else boot();
 })();
