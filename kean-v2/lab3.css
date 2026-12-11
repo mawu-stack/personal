@@ -1,0 +1,22 @@
+/* LAB3:BEGIN */
+.lab3 { max-width:100%; }
+.lab3-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:16px; }
+.lab3-grid article { padding:16px; border:1px solid var(--lab-line); border-radius:12px; background:var(--lab-bg); }
+.lab3-grid h4 { margin:0 0 .6rem; }
+.lab3 select,.lab3 textarea,.lab3 input { max-width:100%; min-width:0; box-sizing:border-box; }
+.lab3 textarea { width:100%; padding:.7em; color:var(--lab-text); background:var(--lab-bg); border:1px solid var(--lab-control-line); border-radius:5px; }
+.lab3 :is(a,button,input,select,textarea):focus-visible { outline:2px solid var(--lab-accent); outline-offset:3px; }
+.lab3 .a8-table { width:100%; }
+.lab3 .a8-table th { font-size:.85rem; }
+.lab3-handshake { padding:0; list-style:none; display:grid; gap:10px; }
+.lab3-handshake li { padding:16px; border:1px solid var(--lab-line); border-radius:8px; overflow-wrap:anywhere; }
+.lab3-handshake [aria-current="step"] { border-color:var(--lab-accent); background:var(--lab-tint); font-weight:600; }
+.lab3-review { display:flex; align-items:flex-start; gap:10px; margin:1rem 0; }
+.lab3-review input { flex:0 0 auto; margin-top:.25rem; }
+#lab3-quiz fieldset { min-width:0; border:1px solid var(--lab-line); border-radius:8px; padding:16px; margin-bottom:16px; }
+#lab3-quiz label { display:block; margin:.5rem 0; }
+#lab3-quiz input { margin-right:.6rem; }
+.lab3 pre { max-width:100%; }
+/* LAB3:END */
+
+.lab3 .lab3-analyzer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.lab3 .lab3-analyzer>section,.lab3 .lab3-grid>section{min-width:0}.lab3 pre{max-width:100%;overflow:auto;white-space:pre}.lab3 #lab3-instructor-questions label{display:grid;gap:8px;margin:16px 0}.lab3 #lab3-instructor-questions details{margin:12px 0;padding:16px;border:1px solid var(--wb-border,#64748b);border-radius:12px}.lab3 iframe{width:100%;min-height:160px;border:1px solid #64748b;background:white}.lab3 button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}.lab3 summary:focus-visible,.lab3 pre:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:760px){.lab3 .lab3-analyzer{grid-template-columns:minmax(0,1fr)}}

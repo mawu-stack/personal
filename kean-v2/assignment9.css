@@ -1,0 +1,10 @@
+/* A9:BEGIN */
+#assignment9 img { width:100%; height:auto; background:#fff; border-radius:8px; margin-top:16px; }
+#assignment9 figure { margin:1rem 0; }
+#assignment9 figcaption { margin-top:.5rem; color:var(--lab-muted); }
+#assignment9 select { max-width:100%; }
+.a9-bar { display:grid; grid-template-columns:minmax(100px,1fr) minmax(45px,1fr) minmax(110px,auto); align-items:center; gap:12px; padding:10px 0; font-size:.85rem; }
+.a9-track { background:var(--lab-tint); height:10px; border-radius:6px; overflow:hidden; }
+.a9-track span { display:block; height:100%; background:var(--lab-accent); }
+@media(max-width:600px) { .a9-bar { grid-template-columns:1fr 1fr; } .a9-track { grid-column:1/-1; grid-row:auto; } }
+/* A9:END */

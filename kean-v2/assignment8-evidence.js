@@ -18,8 +18,8 @@
     ['Set theme to dark','setTheme',()=>document.body.classList.contains('dark-mode')],
     ['Set font scale to 120%','setFontScale',()=>percent()===120],
     ['Change music to calm','changeMusic',()=>state().music==='calm'],
-    ['Play music','playMusic',()=>state().audio?.state==='running'&&state().voices.length===3],
-    ['Pause music','pauseMusic',()=>state().voices.length===0],
+    ['Play music','playMusic',()=>window.KeanMusic?.snapshot().playing===true],
+    ['Pause music','pauseMusic',()=>window.KeanMusic?.snapshot().playing===false],
     ['Play the cybersecurity training video','playVideo',()=>video()&&Boolean($('a8-video-stage').textContent.includes('Urgency'))],
     ['Pause video','pauseVideo',()=>!state().lessonPlaying&&!$('a8-media').hidden],
     ['Close video','closeVideo',()=>$('a8-media').hidden&&!$('a8-video-stage').children.length],
@@ -58,7 +58,7 @@
     const catalogPanel=$('a8-catalog'),catalogHidden=catalogPanel.hidden;
     const products=$('a8-products'),productNodes=[...products.childNodes],count=$('a8-product-count');
     const productCount=count.textContent;
-    const audioReady=state().audio?.state==='running'&&!state().voices.length;
+    const audioReady=Boolean(window.KeanMusic?.snapshot().id)&&!window.KeanMusic.snapshot().playing;
     const interrupted=()=>cancelled||session!==window.currentSessionToken||url!==location.href;
     const send=input=>window.routeCommand(input,{source:'typed',scope:'assignment8',quiet:true,localOnly:true,test:true});
     let audioTested=false,mediaTested=false,completed=false;
@@ -66,7 +66,7 @@
       for(const [input,expected,verify] of tests){
         if(interrupted())break;
         if(expected.endsWith('Music')&&!audioReady){
-          addRow(input,null,'NOT TESTED',null,'Activate audio and pause any current track before testing.');continue;
+          addRow(input,null,'NOT TESTED',null,'Play a licensed recording once, then pause it before testing. Browser permission may require a direct Play click.');continue;
         }
         if(expected.endsWith('Video')&&openMedia){
           addRow(input,null,'NOT TESTED',null,'Close current media before testing.');continue;
@@ -80,7 +80,7 @@
       for(const [input,keywords] of questions){
         if(interrupted())break;
         const start=performance.now(),[result]=await send(input);
-        addRow(input,result,interrupted()?'PARTIAL':result?.ok&&keywords.test(result.text)?'PASS':'FAIL',performance.now()-start,'Local keyword check.');
+        addRow(input,result,interrupted()?'PARTIAL':result?.ok&&keywords.test(result.text)?'PASS':'FAIL',performance.now()-start,'Rough local keyword check.');
       }
       completed=!interrupted();
     }catch{addRow('Test runner',null,'FAIL',null,'A check stopped unexpectedly.');}
