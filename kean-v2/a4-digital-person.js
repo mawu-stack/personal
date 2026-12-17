@@ -87,6 +87,7 @@
       const token = window.currentSessionToken;
       const text = question.trim().slice(0, 600);
       if (!text) return;
+      if (window.KEAN?.music?.accepts(text)) return window.routeCommand(text, { source: 'typed' });
       window.switchTab('tab-8');
       document.dispatchEvent(new CustomEvent('kean:command-start'));
       const answer = await window.A8Education.answer(text, { persona }, []);
