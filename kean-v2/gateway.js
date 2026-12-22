@@ -19,6 +19,9 @@ card.querySelector('.sim-login-radar-icon')?.remove();card.querySelector('.sim-l
 const form=document.getElementById('sim-login-form'),button=document.getElementById('btn-sim-login-submit');button.textContent='Enter workbench →';
 const disclaimer=make('p','gateway-disclaimer','Use only the public demo credentials below. Client-side checks can be bypassed; this is a teaching simulation, not production-grade authentication.');disclaimer.id='gateway-disclaimer';card.querySelector('.sim-login-header').after(disclaimer);gate.setAttribute('aria-describedby',disclaimer.id);
 const user=document.getElementById('sim-login-username'),password=document.getElementById('sim-login-password');user.setAttribute('aria-describedby','sim-login-note');password.setAttribute('aria-describedby','sim-login-note');user.spellcheck=false;user.autocapitalize='none';
+// Guest entry: signs in through the normal form with the public student demo account, so roles, logging and lockout still apply.
+const guest=make('button','sim-login-btn gateway-guest','Continue as guest');guest.type='button';guest.id='gateway-guest';guest.style.cssText='width:100%;margin:0 0 26px;';
+const enterAsGuest=()=>{user.value='student';password.value='StudentDemo!2026';form.requestSubmit();};guest.addEventListener('click',enterAsGuest);disclaimer.after(guest);
 layout.append(story,card);const footer=make('footer','gateway-footer');footer.append(make('span','','K.E.A.N. / SECURITY, MADE TANGIBLE.'),make('span','','TEMPORARY SESSION · NO AUTHENTICATION BACKEND'));
 gate.replaceChildren(header,layout,footer);
 const logout=make('button','v2-logout','Log out');logout.type='button';logout.id='v2-logout';logout.disabled=!document.getElementById('a4-end-session');logout.addEventListener('click',()=>{const original=document.getElementById('a4-end-session');if(original)original.click();else{logout.disabled=true;console.warn('[K.E.A.N. gateway] Original logout control is unavailable.');}});document.querySelector('.nav-controls')?.append(logout);
@@ -41,4 +44,6 @@ document.addEventListener('keydown',event=>{if(!active)return;if((event.metaKey|
 document.addEventListener('focusin',event=>{if(active&&!gate.contains(event.target))focusUser();});
 document.addEventListener('kean:session-end',()=>{sessionEnded=true;const status=document.getElementById('a4-login-status');if(status)status.textContent='Demo session ended. Sign in again.';password.value='';queueMicrotask(sync);});
 document.addEventListener('kean:session-start',()=>{sessionEnded=false;sync();});sync();
+// workbench.html?guest#tab-7 goes straight in. Logging out still returns to the sign-in page.
+if(new URLSearchParams(location.search).has('guest'))window.addEventListener('load',()=>{if(shown())enterAsGuest();},{once:true});
 })();
